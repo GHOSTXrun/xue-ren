@@ -1,22 +1,21 @@
 ﻿const snapshotInput = document.getElementById('snapshot');
 const importStatus = document.getElementById('import-status');
 const importResult = document.getElementById('import-result');
-const base58 = /^[1-9A-HJ-NP-Za-km-z]+$/;
 
 function calculateRetention(data) {
-  if (!data || !isMintAddress(data.mint || '')) throw Error('A valid token mint is required.');
+  if (!data || data.chainId !== 1339 || typeof data.mint !== 'string' || !isMintAddress(data.mint)) throw Error('Select an Elysium snapshot (chainId 1339) with a valid ERC-20 address.');
   if (!Array.isArray(data.wallets) || !data.wallets.length) throw Error('Add at least one wallet.');
   const signatures = data.transactions ?? [];
-  if (!Array.isArray(signatures) || signatures.some(value => typeof value !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{85,88}$/.test(value))) {
-    throw Error('Transaction signatures must be in base58 format.');
+  if (!Array.isArray(signatures) || signatures.some(value => typeof value !== 'string' || !/^0x[0-9a-f]{64}$/i.test(value))) {
+    throw Error('Transaction hashes must be 0x-prefixed 32-byte hexadecimal values.');
   }
   let fresh = 0;
   let retained = 0;
   const seen = new Set();
   for (const wallet of data.wallets) {
-    if (!wallet || typeof wallet.address !== 'string' || !base58.test(wallet.address) || !isMintAddress(wallet.address)) throw Error('Each row needs a valid wallet address.');
-    if (seen.has(wallet.address)) throw Error('Each wallet must appear only once.');
-    seen.add(wallet.address);
+    if (!wallet || typeof wallet.address !== 'string' || !isMintAddress(wallet.address)) throw Error('Each row needs a valid wallet address.');
+    if (seen.has(wallet.address.toLowerCase())) throw Error('Each wallet must appear only once.');
+    seen.add(wallet.address.toLowerCase());
     if (typeof wallet.heldBefore !== 'boolean' || typeof wallet.day7Balance !== 'string' || !/^\d+(?:\.\d+)?$/.test(wallet.day7Balance)) {
       throw Error('Each row needs heldBefore (true or false) and day7Balance (a nonnegative decimal string).');
     }
@@ -37,7 +36,7 @@ function renderSnapshot(data, result) {
   const sources = document.createElement('p');
   for (const [index, signature] of result.signatures.entries()) {
     const anchor = document.createElement('a');
-    anchor.href = 'https://solscan.io/tx/' + signature;
+    anchor.href = 'https://explorer.elysiumchain.tech/tx/' + signature;
     anchor.target = '_blank';
     anchor.rel = 'noopener noreferrer';
     anchor.textContent = 'Transaction ' + (index + 1) + ' ↗';

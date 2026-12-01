@@ -1,10 +1,23 @@
 {
   "example": true,
-  "mint": "So11111111111111111111111111111111111111112",
+  "mint": "0xabababababababababababababababababababab",
   "transactions": [],
   "wallets": [
-    {"address":"11111111111111111111111111111111","heldBefore":false,"day7Balance":"4.25"},
-    {"address":"SysvarRent111111111111111111111111111111111","heldBefore":false,"day7Balance":"0"},
-    {"address":"SysvarC1ock11111111111111111111111111111111","heldBefore":true,"day7Balance":"2"}
-  ]
+    {
+      "address": "0x1111111111111111111111111111111111111111",
+      "heldBefore": false,
+      "day7Balance": "4.25"
+    },
+    {
+      "address": "0x2222222222222222222222222222222222222222",
+      "heldBefore": false,
+      "day7Balance": "0"
+    },
+    {
+      "address": "0x3333333333333333333333333333333333333333",
+      "heldBefore": true,
+      "day7Balance": "2"
+    }
+  ],
+  "chainId": 1339
 }

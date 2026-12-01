@@ -26,7 +26,7 @@ function announce(message) {
 }
 
 for (const button of document.querySelectorAll('button[title]')) {
-  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(button.title)) continue;
+  if (!/^0x[0-9a-f]{40}$/i.test(button.title)) continue;
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(button.title);
@@ -80,25 +80,24 @@ if (health) {
 const firstHeading = document.querySelector('main h1, main h2');
 const notices = {
   register: 'Coin registration and fee-wallet creation require a connected service. You can still look up an existing coin below.',
-  launch: 'This form saves a local project draft. Open pump.fun when you are ready to continue with the launch.',
+  launch: 'This form saves an Elysium launch draft locally.',
   'opt-out': 'Wallet opt-out requires the distribution operator to confirm and record the preference. This snapshot cannot submit the request.',
   admin: 'Administration requires the project server and an authorized account.',
 };
 if (notices[route]) {
   const notice = node('aside', notices[route], 'site-notice');
   (firstHeading || document.querySelector('main') || ribbon).after(notice);
-  if (route === 'launch') notice.append(' ', link('Open pump.fun ↗', 'https://pump.fun/'));
   if (route === 'opt-out' || route === 'admin') {
     for (const button of document.querySelectorAll('main button')) button.disabled = true;
   }
 }
 
 if (route === 'register') {
-  const input = document.querySelector('input[placeholder="pump.fun token contract address"]');
+  const input = document.querySelector('input[placeholder="Elysium ERC-20 contract address"]');
   const button = input?.parentElement.querySelector('button');
   if (input && button) {
     button.textContent = 'Look up coin';
-    const valid = () => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(input.value.trim());
+    const valid = () => /^0x[0-9a-f]{40}$/i.test(input.value.trim());
     input.addEventListener('input', () => { button.disabled = !valid(); });
     function lookup(event) {
       event.preventDefault();
@@ -209,7 +208,7 @@ if (route === 'launch') {
       const logo = file.files[0];
       const draft = {
         name: name.value.trim(), symbol: symbol.value.trim().toUpperCase(),
-        description: form.querySelector('textarea').value.trim(), initialBuySol: Number(amount.value),
+        description: form.querySelector('textarea').value.trim(), chainId: 1339, initialBuyEly: Number(amount.value),
         links: draftLinks.map(field => field.value.trim()).filter(Boolean)
       };
       if (!draft.name || !draft.symbol) {
