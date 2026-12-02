@@ -328,7 +328,7 @@ if (headerReport && !headerReport.closest('.portal-header-actions')) {
   const actions = node('div', '', 'portal-header-actions');
   const contract = node('span', '', 'portal-contract-status');
   contract.translate = false;
-  contract.append('CA: ', node('strong', 'TBA'));
+  contract.append('CA: ', node('strong', '0x507fcc1dc059e8531d629096460d120c54e7efc6'));
   headerReport.before(actions);
   actions.append(contract, headerReport);
 }
